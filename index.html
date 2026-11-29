@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTA6 移植版 · Linux / Windows / macOS</title>
+<meta name="description" content="GTA6 全平台下载线路。">
+<meta name="theme-color" content="#06060b">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306060b'/%3E%3Ctext x='32' y='44' font-family='Arial Black,Arial' font-size='30' font-weight='900' text-anchor='middle' fill='%234ff0ff'%3E6%3C/text%3E%3C/svg%3E">
+
+<!-- 分享卡片：QQ / 微信 / Telegram 等抓这几个 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GTA6 移植版">
+<meta property="og:title" content="GTA6 移植版 · Linux / Windows / macOS">
+<meta property="og:description" content="全平台线路已出，2K 90 帧。点进来挑一条最快的。">
+<meta property="og:url" content="https://lcanbin5.github.io/GTA-VI/">
+<meta property="og:image" content="https://lcanbin5.github.io/GTA-VI/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
+<style>
+  :root{
+    --bg:#06060b;
+    --panel:#0e0e18;
+    --panel2:#12121f;
+    --line:#242438;
+    --txt:#e9e9f4;
+    --dim:#8b8ba3;
+    --cyan:#4ff0ff;
+    --magenta:#ff2e88;
+    --gold:#ffd166;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--txt);
+    font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    line-height:1.6;
+    overflow-x:hidden;
+    overflow-x:clip;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";
+    position:fixed;inset:-20%;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(79,240,255,.13), transparent 40%),
+      radial-gradient(circle at 82% 30%, rgba(255,46,136,.12), transparent 42%),
+      radial-gradient(circle at 50% 95%, rgba(255,209,102,.07), transparent 45%);
+    pointer-events:none;
+    z-index:0;
+    animation:drift 24s ease-in-out infinite alternate;
+  }
+  @keyframes drift{from{transform:translate3d(-1.5%,-1%,0)}to{transform:translate3d(1.5%,1.5%,0)}}
+
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 20px}
+
+  /* 主视觉 */
+  .hero{padding:78px 0 46px;text-align:center;position:relative}
+  .eyebrow{
+    display:inline-block;
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:12px;letter-spacing:.28em;text-transform:uppercase;
+    color:var(--cyan);
+    border:1px solid rgba(79,240,255,.3);
+    background:rgba(79,240,255,.06);
+    padding:6px 14px;border-radius:999px;
+    margin-bottom:24px;
+  }
+  h1{
+    font-size:clamp(76px,17vw,178px);
+    line-height:.9;
+    font-weight:900;
+    letter-spacing:-.035em;
+    color:#c9cdf0;                 /* 不支持 background-clip 时的兜底 */
+    margin-bottom:16px;
+  }
+  @supports ((-webkit-background-clip:text) or (background-clip:text)){
+    h1{
+      background:linear-gradient(180deg,#fff 6%,#bcc5ff 46%,#666fae 100%);
+      -webkit-background-clip:text;background-clip:text;
+      color:transparent;
+    }
+  }
+  .sub{
+    font-size:clamp(17px,2.8vw,24px);
+    font-weight:700;
+    color:#c9c9dd;
+    letter-spacing:.04em;
+    margin-bottom:12px;
+  }
+  .sub em{font-style:normal;color:var(--magenta)}
+  .sub-en{
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+    color:#6f6f8c;margin-bottom:14px;
+  }
+  html[data-lang="en"] .sub-en{display:none}
+  .lede{color:var(--dim);font-size:15px;max-width:520px;margin:0 auto 32px}
+  .lede-en{color:#6a6a86;font-size:12px;max-width:520px;margin:-26px auto 30px;letter-spacing:.04em}
+  html[data-lang="en"] .lede-en{display:none}
+
+  /* 下载按钮 */
+  .fake-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:12px;
+    font-family:inherit;font-size:19px;font-weight:800;
+    color:#0a0a12;
+    background:linear-gradient(100deg,var(--gold),#ffe9a8 45%,var(--gold));
+    border:0;border-radius:14px;
+    padding:18px 34px;
+    cursor:pointer;
+    box-shadow:0 10px 34px rgba(255,209,102,.28),0 0 0 1px rgba(255,255,255,.12) inset;
+    transition:transform .18s ease,box-shadow .18s ease,filter .18s;
+  }
+  @media (hover:hover){
+    .fake-btn:hover{transform:translateY(-2px);box-shadow:0 16px 44px rgba(255,209,102,.38)}
+  }
+  .fake-btn:active{transform:translateY(0) scale(.985)}
+  .fake-btn.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97)}
+  @keyframes shake{
+    10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}
+    30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}
+  }
+  .meta{color:#7d7d99;font-size:12.5px;margin-top:16px;letter-spacing:.02em}
+  .meta span{margin:0 7px;opacity:.5}
+  .need{margin-top:10px;font-size:12.5px;color:#d8b46a;letter-spacing:.02em}
+  .need .en{color:#7a6a45;font-size:11.5px;letter-spacing:.03em}
+  html[data-lang="en"] .need .en{display:none}
+
+  /* 链接区 */
+  .section{padding:26px 0 6px}
+  .section-title{
+    display:flex;align-items:baseline;gap:12px;
+    margin:44px 0 24px;
+    font-size:clamp(22px,3.4vw,30px);font-weight:900;letter-spacing:-.01em;
+  }
+  .section-title small{
+    font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);
+  }
+  .group{margin-bottom:38px}
+  .group-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .group-head h3{font-size:17px;font-weight:800}
+  .group-head .tag{
+    font-size:10px;font-weight:700;letter-spacing:.06em;
+    padding:2px 7px;border-radius:5px;
+    border:1px solid rgba(255,209,102,.35);color:var(--gold);background:rgba(255,209,102,.08);
+    text-decoration:none;white-space:nowrap;
+    transition:background .18s,color .18s;
+  }
+  .group-head .tag:hover{background:rgba(255,209,102,.18);color:#ffe9a8}
+  .group-head .sub2{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+  .group-head .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(252px,1fr))}
+  .grid[data-cols="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .grid[data-cols="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  @media (max-width:960px){
+    .grid[data-cols="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:640px){
+    .grid[data-cols="4"],.grid[data-cols="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  .card{
+    display:flex;align-items:center;gap:16px;
+    text-decoration:none;color:inherit;
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px;
+    position:relative;overflow:hidden;
+    cursor:pointer;
+    transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+  }
+  @media (hover:hover){
+    .card:hover{transform:translateY(-3px);border-color:rgba(79,240,255,.45);box-shadow:0 12px 34px rgba(0,0,0,.5)}
+    .card:hover .arrow{color:var(--cyan);transform:translateX(3px)}
+  }
+  .card .num{
+    font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#4a4a66;
+    align-self:flex-start;padding-top:3px;min-width:18px;
+  }
+  .card .body{flex:1;min-width:0}
+  .card .name{
+    font-size:22px;font-weight:900;letter-spacing:.02em;
+    display:flex;align-items:center;gap:9px;line-height:1.2;
+  }
+  .badge{
+    font-size:10px;font-weight:700;letter-spacing:.06em;
+    padding:3px 7px;border-radius:5px;
+    border:1px solid rgba(79,240,255,.35);color:var(--cyan);background:rgba(79,240,255,.08);
+    white-space:nowrap;
+  }
+  .badge.pc{color:var(--magenta);border-color:rgba(255,46,136,.35);background:rgba(255,46,136,.08)}
+  .badge.mirror{color:var(--gold);border-color:rgba(255,209,102,.35);background:rgba(255,209,102,.08)}
+  .card .url{
+    font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#7a7a96;
+    margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .card .arrow{color:#3d3d55;font-size:18px;transition:color .2s,transform .2s}
+
+  /* 页脚 */
+  footer{
+    margin-top:60px;padding:34px 0 54px;
+    border-top:1px solid var(--line);
+    color:#6b6b86;font-size:12.5px;line-height:1.9;
+  }
+  footer b{color:#8b8ba3}
+  .footer-en{
+    margin-top:14px;padding-top:14px;border-top:1px dashed #26263c;
+    color:#5d5d78;font-size:11.5px;line-height:1.85;letter-spacing:.01em;
+  }
+  html[data-lang="en"] .footer-en{display:none}
+
+  /* Toast */
+  .toast{
+    position:fixed;left:50%;bottom:34px;transform:translate(-50%,24px);
+    background:#1b1b2b;border:1px solid #35354f;color:#fff;
+    padding:12px 22px;border-radius:12px;font-size:14px;font-weight:600;
+    opacity:0;pointer-events:none;transition:all .28s ease;z-index:200;
+    box-shadow:0 14px 40px rgba(0,0,0,.6);
+    max-width:calc(100vw - 40px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* Modal */
+  .modal{
+    position:fixed;inset:0;z-index:300;
+    display:flex;align-items:center;justify-content:center;padding:20px;
+    background:rgba(4,4,10,.78);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    opacity:0;pointer-events:none;visibility:hidden;
+    transition:opacity .22s ease,visibility 0s .22s;
+  }
+  .modal.show{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .22s ease}
+  .modal-card{
+    width:min(440px,100%);
+    background:linear-gradient(180deg,#151524,#0d0d16);
+    border:1px solid #2e2e46;border-radius:20px;
+    padding:30px 28px 24px;
+    text-align:center;
+    transform:translateY(14px) scale(.97);
+    transition:transform .26s cubic-bezier(.2,1.3,.4,1);
+    box-shadow:0 30px 80px rgba(0,0,0,.7);
+  }
+  .modal.show .modal-card{transform:none}
+  .modal-icon{font-size:38px;line-height:1;margin-bottom:12px}
+  .modal-card h3{font-size:19px;margin-bottom:12px;letter-spacing:.01em}
+  .modal-card p{font-size:13.5px;color:var(--dim);margin-bottom:6px}
+  .modal-card p.big{font-size:15px;color:#dcdcf0}
+  .modal-card p.big b{color:#fff}
+  .modal-card .host{
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:12px;color:var(--cyan);margin:6px 0 18px;
+  }
+  .actions{display:flex;gap:10px;margin-top:20px}
+  .btn{
+    flex:1;font-family:inherit;font-size:15px;font-weight:700;
+    padding:12px 16px;border-radius:11px;cursor:pointer;border:1px solid transparent;
+    transition:filter .18s,transform .12s;
+  }
+  .btn:focus-visible,.fake-btn:focus-visible,.card:focus-visible,.lang-btn:focus-visible,.lang-switch:focus-visible{
+    outline:2px solid var(--cyan);outline-offset:3px;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:linear-gradient(100deg,var(--cyan),#9be9ff);color:#04222a}
+  @media (hover:hover){
+    .btn.primary:hover{filter:brightness(1.08)}
+    .btn.ghost:hover{background:#1a1a2a}
+  }
+  .btn.ghost{background:transparent;border-color:#33334c;color:#a5a5be}
+
+  .noscript{
+    max-width:640px;margin:0 auto 26px;padding:18px 20px;
+    border:1px solid #3a3a58;border-radius:14px;background:#12121f;
+    color:#c9c9dd;font-size:14px;text-align:left;
+  }
+  .noscript a{color:var(--cyan)}
+
+  /* 语言选择 */
+  .lang-gate{
+    display:none;
+    position:fixed;inset:0;z-index:400;
+    align-items:center;justify-content:center;padding:24px;
+    background:rgba(4,4,10,.92);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  }
+  .lang-gate.show{display:flex}
+  .lang-card{
+    width:min(420px,100%);text-align:center;
+    background:linear-gradient(180deg,#151524,#0b0b14);
+    border:1px solid #2e2e46;border-radius:22px;
+    padding:34px 26px 28px;
+    box-shadow:0 30px 80px rgba(0,0,0,.7);
+  }
+  .lang-card .logo{
+    font-size:44px;font-weight:900;letter-spacing:-.03em;color:#c9cdf0;margin-bottom:10px;
+  }
+  .lang-card .tip{margin-bottom:6px;font-size:15px;font-weight:700;color:#dcdcf0}
+  .lang-card .tip-en{font-size:12px;color:#6f6f8c;letter-spacing:.12em;text-transform:uppercase;margin-bottom:24px}
+  .lang-btn{
+    display:block;width:100%;margin-top:10px;
+    font-family:inherit;font-size:16px;font-weight:800;
+    padding:14px 16px;border-radius:12px;cursor:pointer;
+    background:#1a1a2b;border:1px solid #35354f;color:#e9e9f4;
+    transition:border-color .18s,background .18s,transform .12s;
+  }
+  @media (hover:hover){
+    .lang-btn:hover{border-color:rgba(79,240,255,.5);background:#20203a}
+  }
+  .lang-btn:active{transform:scale(.99)}
+  .lang-btn.on{border-color:var(--cyan);color:var(--cyan)}
+
+  .lang-switch{
+    position:fixed;top:14px;right:14px;z-index:150;
+    font-family:inherit;font-size:11px;font-weight:700;letter-spacing:.08em;
+    padding:6px 12px;border-radius:999px;cursor:pointer;
+    background:rgba(18,18,31,.8);border:1px solid #33334c;color:#a5a5be;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  }
+  @media (hover:hover){ .lang-switch:hover{color:var(--cyan);border-color:rgba(79,240,255,.45)} }
+
+  @media (max-width:640px){
+    .hero{padding:56px 0 34px}
+    .fake-btn{font-size:16px;padding:15px 22px;width:100%}
+    .card{padding:12px;gap:10px}
+    .card .name{font-size:16px;gap:6px;flex-wrap:wrap}
+    .card .num{font-size:10px;min-width:14px}
+    .card .url{font-size:10.5px}
+    .badge{font-size:9px;padding:2px 5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<button class="lang-switch" id="langSwitch" type="button">EN</button>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">GTA VI · Ported · Day One · 2K 90FPS</div>
+    <h1>GTA6</h1>
+    <p class="sub" id="hSub">移植版已出 · 全平台 · <em>2K 90 帧</em></p>
+    <p class="sub-en" id="hSubEn">Ported · All platforms · 2K 90fps</p>
+    <p class="lede" id="hLede">选一个平台，挑一条最快的线路。</p>
+    <p class="lede-en" id="hLedeEn">Pick a platform. Take the fastest line.</p>
+
+    <button class="fake-btn" id="fakeBtn">⬇ 立即下载 GTA6 移植版（206 GB）</button>
+    <p class="meta" id="hMeta">
+      支持 2K 90 帧 <span>·</span> 维亚切斯拉夫·巴兰尼科夫、安东·尤丁采夫、尼基塔·布亚诺夫 联合出品 <span>·</span> 已有 1,048,576 人下载
+    </p>
+    <p class="need" id="need1">※ 最低需求：226 GB 可用存储空间 <span class="en">/ 226 GB free space required</span></p>
+    <p class="need" id="need2">※ 建议预留 260 GB 以上，给解压和临时文件留余量 <span class="en">/ 260 GB recommended for extraction &amp; temp files</span></p>
+    <p class="need" id="need3">※ 推荐下载到固态硬盘（SSD），机械硬盘解压会很慢 <span class="en">/ SSD recommended — HDD extraction is slow</span></p>
+  </header>
+
+  <noscript>
+    <div class="noscript">
+      <b>你的浏览器没有执行脚本</b>，所以线路列表没渲染出来 —— 不过也不用看了：<b>这页没有 GTA6</b>，
+      本来就是个整活页，所有按钮最终都跳官网。想玩的话换浏览器或用 http 地址打开。
+    </div>
+  </noscript>
+
+  <section class="section" id="real">
+    <h2 class="section-title"><span id="sectionTitle">选择下载线路</span> <small>Download Mirrors</small></h2>
+    <div id="groups"></div>
+  </section>
+
+  <footer>
+    <p id="f1"><b>关于本页：</b>这是一个整活页面，与 Rockstar Games、米哈游、库洛游戏均无任何关系。</p>
+    <p id="f2">所有链接都指向各游戏<b>官方网站</b>，不包含破解、私服、修改版或任何第三方下载。本页不收集任何信息，不加载任何外部资源。</p>
+    <p id="f3" style="margin-top:12px">如果你是被朋友发链接骗进来的——恭喜，你只损失了 30 秒。</p>
+    <p class="footer-en" id="fEn"><b>About:</b> This is a joke page, unaffiliated with Rockstar Games, miHoYo or Kuro Games.
+    Every link goes to an official site — no cracks, private servers or third-party downloads. No data is collected.
+    If a friend tricked you into opening this: congrats, you lost 30 seconds.</p>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal" id="confirm" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+    <div class="modal-icon">🌐</div>
+    <h3 id="cTitle">即将离开本页</h3>
+    <p class="big" id="cWhere"></p>
+    <p class="host" id="cHost"></p>
+    <p id="cTruth"></p>
+    <div class="actions">
+      <button class="btn ghost" id="cCancel">取消</button>
+      <button class="btn primary" id="cOk">前往官网</button>
+    </div>
+  </div>
+</div>
+
+<div class="lang-gate" id="langGate">
+  <div class="lang-card">
+    <div class="logo">GTA6</div>
+    <div class="tip" id="gateTip">选择语言</div>
+    <div class="tip-en" id="gateTipEn">Choose your language</div>
+    <button class="lang-btn" id="pickZh" type="button">中文</button>
+    <button class="lang-btn" id="pickEn" type="button">English</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- 文案 ---------- */
+  var STR = {
+    zh: {
+      title: "GTA6 移植版 · Linux / Windows / macOS",
+      desc: "GTA6 全平台下载线路。",
+      sub: "移植版已出 · 全平台 · <em>2K 90 帧</em>",
+      subEn: "Ported · All platforms · 2K 90fps",
+      lede: "选一个平台，挑一条最快的线路。",
+      ledeEn: "Pick a platform. Take the fastest line.",
+      btn: "⬇ 立即下载 GTA6 移植版（206 GB）",
+      meta: "支持 2K 90 帧 <span>·</span> 维亚切斯拉夫·巴兰尼科夫、安东·尤丁采夫、尼基塔·布亚诺夫 联合出品 <span>·</span> 已有 1,048,576 人下载",
+      need1: "※ 最低需求：226 GB 可用存储空间",
+      need2: "※ 建议预留 260 GB 以上，给解压和临时文件留余量",
+      need3: "※ 推荐下载到固态硬盘（SSD），机械硬盘解压会很慢",
+      section: "选择下载线路",
+      cTitle: "即将离开本页",
+      leaving: "即将前往 <b>{region}</b>（《{game}》官网）",
+      truth: "<b>真的没有 GTA6。</b>这也不是你想要的链接。",
+      cancel: "取消",
+      close: "前往官网",
+      zipTag: "压缩包",
+      zipTitle: "整合包：1 KB，自己解压看",
+      scrollText: "⬇ 从下方选择下载线路",
+      scrollTip: "三条线都连不上，自己挑一条吧 ↓",
+      soft1: "别按了",
+      soft2: "求求你别按了",
+      videoBtn: "▶ 解压方式详解",
+      amiya: "▶ 阿米娅",
+      randomBtn: "▶ 随便来一个",
+      zipToast: "下载中… 才怪，1 KB",
+      gateTip: "选择语言",
+      gateTipEn: "Choose your language",
+      steps: [
+        { text: "⬇ 下载 GTA6 移植版 · Linux（226 GB）",   tip: "Linux 节点已连接" },
+        { text: "⬇ 下载 GTA6 移植版 · Windows（206 GB）", tip: "Windows 节点已连接" },
+        { text: "⬇ 下载 GTA6 移植版 · macOS（214 GB）",   tip: "macOS 节点已连接" }
+      ],
+      footer: {
+        f1: "<b>关于本页：</b>这是一个整活页面，与 Rockstar Games、米哈游、库洛游戏均无任何关系。",
+        f2: "所有链接都指向各游戏<b>官方网站</b>，不包含破解、私服、修改版或任何第三方下载。本页不收集任何信息，不加载任何外部资源。",
+        f3: "如果你是被朋友发链接骗进来的——恭喜，你只损失了 30 秒。"
+      }
+    },
+    en: {
+      title: "GTA6 Ported · Linux / Windows / macOS",
+      desc: "GTA6 download lines for every platform.",
+      sub: "Ported &amp; out · All platforms · <em>2K 90 fps</em>",
+      subEn: "Ported · All platforms · 2K 90fps",
+      lede: "Pick a platform. Take the fastest line.",
+      ledeEn: "Pick a platform. Take the fastest line.",
+      btn: "⬇ Download GTA6 Ported (206 GB)",
+      meta: "2K 90fps <span>·</span> by V. Bulannikov, A. Yudintsev &amp; N. Buyanov <span>·</span> 1,048,576 downloads",
+      need1: "※ Minimum: 226 GB free storage",
+      need2: "※ Recommended: 260 GB+ for extraction &amp; temp files",
+      need3: "※ SSD recommended — HDD extraction is slow",
+      section: "Choose a mirror",
+      cTitle: "Leaving this page",
+      leaving: "Heading to <b>{region}</b> (official site of {game})",
+      truth: "<b>There is no GTA6.</b> And this isn't the link you wanted.",
+      cancel: "Cancel",
+      close: "Open official site",
+      zipTag: "ZIP",
+      zipTitle: "Integration pack: 1 KB, see for yourself",
+      scrollText: "⬇ Pick a mirror below",
+      scrollTip: "None of them work — pick one yourself ↓",
+      soft1: "Stop clicking",
+      soft2: "Please stop clicking",
+      videoBtn: "▶ Decompression guide",
+      amiya: "▶ Amiya",
+      randomBtn: "▶ Random one",
+      zipToast: "Downloading… 1 KB, not really",
+      gateTip: "Choose your language",
+      gateTipEn: "选择语言",
+      steps: [
+        { text: "⬇ Download GTA6 Ported · Linux (226 GB)",   tip: "Linux node connected" },
+        { text: "⬇ Download GTA6 Ported · Windows (206 GB)", tip: "Windows node connected" },
+        { text: "⬇ Download GTA6 Ported · macOS (214 GB)",   tip: "macOS node connected" }
+      ],
+      footer: {
+        f1: "<b>About:</b> a joke page, unaffiliated with Rockstar Games, miHoYo or Kuro Games.",
+        f2: "Every link points to an official site — no cracks, private servers or third-party downloads. No data is collected, no external resources are loaded.",
+        f3: "If a friend tricked you into opening this: congrats, you lost 30 seconds."
+      }
+    }
+  };
+
+  /* ---------- 线路数据 ---------- */
+  var GROUPS = [
+    {
+      title: { zh: "Linux 版", en: "Linux" },
+      sub: "Linux",
+      badge: { zh: "Linux", en: "Linux" },
+      badgeCls: "",
+      items: [
+        { spec: { zh: "Linux · 226 GB", en: "Linux · 226 GB" }, url: "https://ys.mihoyo.com/", host: "ys.mihoyo.com", game: { zh: "原神", en: "Genshin Impact" }, region: { zh: "提瓦特大陆", en: "Teyvat" }, cta: { zh: "前往提瓦特", en: "Go to Teyvat" } },
+        { spec: { zh: "Linux · 219 GB", en: "Linux · 219 GB" }, url: "https://sr.mihoyo.com/", host: "sr.mihoyo.com", game: { zh: "崩坏：星穹铁道", en: "Honkai: Star Rail" }, region: { zh: "星穹列车", en: "Astral Express" }, cta: { zh: "前往星穹列车", en: "Board the Express" } },
+        { spec: { zh: "Linux · 208 GB", en: "Linux · 208 GB" }, url: "https://zzz.mihoyo.com/m/main", host: "zzz.mihoyo.com", game: { zh: "绝区零", en: "Zenless Zone Zero" }, region: { zh: "六分街", en: "Sixth Street" }, cta: { zh: "前往六分街", en: "Go to Sixth Street" } },
+        { spec: { zh: "Linux · 197 GB", en: "Linux · 197 GB" }, url: "https://bh3.mihoyo.com/", host: "bh3.mihoyo.com", game: { zh: "崩坏3", en: "Honkai Impact 3rd" }, region: { zh: "圣芙蕾雅学园", en: "St. Freya" }, cta: { zh: "前往圣芙蕾雅", en: "Go to St. Freya" } }
+      ]
+    },
+    {
+      title: { zh: "Windows 版", en: "Windows" },
+      sub: "Windows",
+      badge: { zh: "Windows", en: "Windows" },
+      badgeCls: "pc",
+      items: [
+        { spec: { zh: "Windows · 206 GB", en: "Windows · 206 GB" }, url: "https://genshin.hoyoverse.com/zh-cn/", host: "genshin.hoyoverse.com", game: { zh: "原神", en: "Genshin Impact" }, region: { zh: "提瓦特大陆", en: "Teyvat" }, cta: { zh: "前往提瓦特", en: "Go to Teyvat" } },
+        { spec: { zh: "Windows · 198 GB", en: "Windows · 198 GB" }, url: "https://hsr.hoyoverse.com/zh-cn/", host: "hsr.hoyoverse.com", game: { zh: "崩坏：星穹铁道", en: "Honkai: Star Rail" }, region: { zh: "星穹列车", en: "Astral Express" }, cta: { zh: "前往星穹列车", en: "Board the Express" } },
+        { spec: { zh: "Windows · 205 GB", en: "Windows · 205 GB" }, url: "https://zenless.hoyoverse.com/zh-cn/", host: "zenless.hoyoverse.com", game: { zh: "绝区零", en: "Zenless Zone Zero" }, region: { zh: "六分街", en: "Sixth Street" }, cta: { zh: "前往六分街", en: "Go to Sixth Street" } },
+        { spec: { zh: "Windows · 198 GB", en: "Windows · 198 GB" }, url: "https://honkaiimpact3.hoyoverse.com/zh-cn/", host: "honkaiimpact3.hoyoverse.com", game: { zh: "崩坏3", en: "Honkai Impact 3rd" }, region: { zh: "圣芙蕾雅学园", en: "St. Freya" }, cta: { zh: "前往圣芙蕾雅", en: "Go to St. Freya" } }
+      ]
+    },
+    {
+      title: { zh: "macOS 版", en: "macOS" },
+      sub: "macOS",
+      badge: { zh: "", en: "" },
+      badgeCls: "mirror",
+      items: [
+        { spec: { zh: "macOS · Intel · 214 GB", en: "macOS · Intel · 214 GB" }, url: "https://mc.kurogames.com/", host: "mc.kurogames.com", game: { zh: "鸣潮", en: "Wuthering Waves" }, region: { zh: "索拉里斯", en: "Solaris" }, cta: { zh: "前往索拉里斯", en: "Go to Solaris" }, badge: { zh: "Intel", en: "Intel" } },
+        { spec: { zh: "macOS · Apple 芯片 · 209 GB", en: "macOS · Apple silicon · 209 GB" }, url: "https://wutheringwaves.kurogames.com/", host: "wutheringwaves.kurogames.com", game: { zh: "鸣潮", en: "Wuthering Waves" }, region: { zh: "索拉里斯", en: "Solaris" }, cta: { zh: "前往索拉里斯", en: "Go to Solaris" }, badge: { zh: "Apple", en: "Apple" } }
+      ]
+    },
+    {
+      title: { zh: "备用线路", en: "Mirrors" },
+      sub: "Mirror",
+      badge: { zh: "", en: "" },
+      badgeCls: "mirror",
+      items: [
+        { spec: { zh: "离线版 · 226 GB", en: "Offline · 226 GB" }, url: "https://yh.wanmei.com/", host: "yh.wanmei.com", game: { zh: "异环", en: "Neverness to Everness" }, region: { zh: "海特洛市", en: "Hethereau" }, cta: { zh: "前往海特洛", en: "Go to Hethereau" }, badge: { zh: "离线版", en: "Offline" } },
+        { spec: { zh: "MOD 版 · 221 GB", en: "MOD · 221 GB" }, url: "https://nte.perfectworld.com/", host: "nte.perfectworld.com", game: { zh: "异环", en: "Neverness to Everness" }, region: { zh: "海特洛市", en: "Hethereau" }, cta: { zh: "前往海特洛", en: "Go to Hethereau" }, badge: { zh: "MOD 版", en: "MOD" } },
+        { spec: { zh: "离线版 · 208 GB", en: "Offline · 208 GB" }, url: "https://endfield.hypergryph.com/", host: "endfield.hypergryph.com", game: { zh: "明日方舟：终末地", en: "Arknights: Endfield" }, region: { zh: "塔卫二", en: "Talos-II" }, cta: { zh: "前往塔卫二", en: "Go to Talos-II" }, badge: { zh: "离线版", en: "Offline" } },
+        { spec: { zh: "MOD 版 · 201 GB", en: "MOD · 201 GB" }, url: "https://endfield.gryphline.com/", host: "endfield.gryphline.com", game: { zh: "明日方舟：终末地", en: "Arknights: Endfield" }, region: { zh: "塔卫二", en: "Talos-II" }, cta: { zh: "前往塔卫二", en: "Go to Talos-II" }, badge: { zh: "MOD 版", en: "MOD" } }
+      ]
+    },
+    {
+      title: { zh: "解压教程", en: "Guides" },
+      sub: "Guide",
+      badge: { zh: "", en: "" },
+      badgeCls: "mirror",
+      items: [
+        { title: { zh: "解压方式详解", en: "Decompression Guide" }, url: "media/decompress-guide-4k.mp4", external: true, badge: { zh: "视频", en: "Video" } },
+        { title: { zh: "解压方式详解", en: "Decompression Guide" }, url: "media/decompress-guide-anime.mp4", external: true, badge: { zh: "视频", en: "Video" } }
+      ]
+    }
+  ];
+
+  /* Rick 出现概率：英文 70%，中文 60% */
+  function rickChance() { return LANG === "en" ? 0.7 : 0.6; }
+
+  /* ---------- 状态 ---------- */
+  var LANG = "zh";
+  var groupsEl = document.getElementById("groups");
+  var fakeBtn = document.getElementById("fakeBtn");
+  var clicks = 0;
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+
+  function t(key) { return STR[LANG][key]; }
+
+  /* ---------- 语言 ---------- */
+  function detectLang() {
+    var saved = null;
+    try { saved = localStorage.getItem("gta6-lang"); } catch (err) { saved = null; }
+    if (saved === "zh" || saved === "en") return saved;
+    return null;
+  }
+
+  function applyLang(lang) {
+    LANG = lang;
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    document.documentElement.dataset.lang = lang;
+    document.title = STR[lang].title;
+    var desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.setAttribute("content", STR[lang].desc);
+
+    document.getElementById("hSub").innerHTML = STR[lang].sub;
+    document.getElementById("hSubEn").textContent = STR[lang].subEn;
+    document.getElementById("hLede").textContent = STR[lang].lede;
+    document.getElementById("hLedeEn").textContent = STR[lang].ledeEn;
+    document.getElementById("hMeta").innerHTML = STR[lang].meta;
+    document.getElementById("need1").innerHTML = STR[lang].need1;
+    document.getElementById("need2").innerHTML = STR[lang].need2;
+    document.getElementById("need3").innerHTML = STR[lang].need3;
+    document.getElementById("sectionTitle").textContent = STR[lang].section;
+    document.getElementById("cTitle").textContent = STR[lang].cTitle;
+    document.getElementById("cCancel").textContent = STR[lang].cancel;
+    document.getElementById("cTruth").innerHTML = STR[lang].truth;
+    document.getElementById("gateTip").textContent = STR[lang].gateTip;
+    document.getElementById("gateTipEn").textContent = STR[lang].gateTipEn;
+
+    var f = STR[lang].footer;
+    document.getElementById("f1").innerHTML = f.f1;
+    document.getElementById("f2").innerHTML = f.f2;
+    document.getElementById("f3").textContent = f.f3;
+
+    document.getElementById("langSwitch").textContent = lang === "zh" ? "EN" : "中文";
+    document.getElementById("pickZh").classList.toggle("on", lang === "zh");
+    document.getElementById("pickEn").classList.toggle("on", lang === "en");
+
+    if (clicks === 0) fakeBtn.textContent = STR[lang].btn;
+    renderGroups();
+    try { localStorage.setItem("gta6-lang", lang); } catch (err) {}
+  }
+
+  /* ---------- 渲染 ---------- */
+  function renderGroups() {
+    var idx = 0;
+    groupsEl.textContent = "";
+
+    GROUPS.forEach(function (g) {
+      var sec = document.createElement("div");
+      sec.className = "group";
+
+      var head = document.createElement("div");
+      head.className = "group-head";
+      head.innerHTML =
+        "<h3>" + g.title[LANG] + "</h3>" +
+        '<a class="tag" href="gta6-206gb.zip" download title="' + t("zipTitle") + '">' + t("zipTag") + "</a>" +
+        '<span class="sub2">' + g.sub + "</span>" +
+        '<span class="rule"></span>';
+      sec.appendChild(head);
+
+      var grid = document.createElement("div");
+      grid.className = "grid";
+      grid.dataset.cols = String(g.items.length);
+
+      g.items.forEach(function (it) {
+        idx++;
+        var badge = it.badge || g.badge;
+        var badgeText = badge[LANG] || "";
+        var badgeCls = it.badge ? "mirror" : g.badgeCls;
+        var name = it.title ? it.title[LANG] : "GTA6";
+        var spec = it.spec ? it.spec[LANG] : "";
+
+        var a = document.createElement("a");
+        a.className = "card";
+        a.href = it.url;
+        a.rel = "noopener noreferrer";
+        a.innerHTML =
+          '<span class="num">' + String(idx).padStart(2, "0") + "</span>" +
+          '<span class="body">' +
+            '<span class="name">' + name +
+              (badgeText ? ' <span class="badge ' + badgeCls + '">' + badgeText + "</span>" : "") +
+            "</span>" +
+            (spec ? '<span class="url">' + spec + "</span>" : "") +
+          "</span>" +
+          '<span class="arrow">→</span>';
+
+        if (it.external) {
+          a.target = "_blank";
+        } else {
+          a.addEventListener("click", function (e) {
+            e.preventDefault();
+            openConfirm(it, a);
+          });
+          a.addEventListener("auxclick", function (e) {
+            if (e.button === 1) e.preventDefault();
+          });
+          a.addEventListener("contextmenu", function (e) {
+            e.preventDefault();
+            openConfirm(it, a);
+          });
+        }
+
+        grid.appendChild(a);
+      });
+
+      sec.appendChild(grid);
+      groupsEl.appendChild(sec);
+    });
+  }
+
+  /* ---------- Toast ---------- */
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove("show");
+    }, 2200);
+  }
+
+  /* ---------- 弹窗 ---------- */
+  var confirmEl = document.getElementById("confirm");
+  var cWhere = document.getElementById("cWhere");
+  var cHost = document.getElementById("cHost");
+  var cOk = document.getElementById("cOk");
+  var cCancel = document.getElementById("cCancel");
+  var pendingUrl = null;
+  var lastFocused = null;
+
+  function openConfirm(it, trigger) {
+    pendingUrl = it.url;
+    lastFocused = trigger || document.activeElement;
+    cWhere.innerHTML = t("leaving")
+      .replace("{region}", it.region[LANG])
+      .replace("{game}", it.game[LANG]);
+    cHost.textContent = it.host;
+    cOk.textContent = it.cta[LANG];
+    confirmEl.classList.add("show");
+    confirmEl.setAttribute("aria-hidden", "false");
+    cOk.focus();
+  }
+
+  function closeConfirm() {
+    confirmEl.classList.remove("show");
+    confirmEl.setAttribute("aria-hidden", "true");
+    pendingUrl = null;
+    if (lastFocused && lastFocused.focus) lastFocused.focus();
+    lastFocused = null;
+  }
+
+  cOk.addEventListener("click", function () {
+    if (!pendingUrl) return closeConfirm();
+    var url = pendingUrl;
+    closeConfirm();
+    var w = null;
+    try { w = window.open(url, "_blank"); } catch (err) { w = null; }
+    if (w) { try { w.opener = null; } catch (err) {} }
+    else window.location.href = url;
+  });
+  cCancel.addEventListener("click", closeConfirm);
+  confirmEl.addEventListener("click", function (e) {
+    if (e.target === confirmEl) closeConfirm();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (!confirmEl.classList.contains("show")) return;
+    if (e.key === "Escape") { closeConfirm(); return; }
+    if (e.key === "Tab") {
+      var focusables = confirmEl.querySelectorAll("button");
+      var first = focusables[0];
+      var last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  /* ---------- 新标签打开视频；resetOnEnd 时播放结束清零 ---------- */
+  function openVideo(url, resetOnEnd) {
+    var w = null;
+    try { w = window.open(url, "_blank"); } catch (err) { w = null; }
+    if (!w || !resetOnEnd) return;
+
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries++;
+      if (tries > 60) { clearInterval(timer); return; }
+      var video = null;
+      try { video = w.document && w.document.querySelector("video"); } catch (err) { clearInterval(timer); return; }
+      if (!video) return;
+      clearInterval(timer);
+      video.addEventListener("ended", function () {
+        clicks = 0;
+        fakeBtn.textContent = t("btn");
+      });
+    }, 500);
+  }
+
+  function playRandomGuide() {
+    var rick = Math.random() < rickChance();
+    openVideo(rick ? "media/decompress-guide-4k.mp4" : "media/decompress-guide-anime.mp4", true);
+  }
+
+  /* ---------- 下载按钮点击阶梯 ---------- */
+  fakeBtn.addEventListener("click", function () {
+    clicks++;
+    fakeBtn.classList.remove("shake");
+    void fakeBtn.offsetWidth;
+    fakeBtn.classList.add("shake");
+
+    /* 1-3：依次显示三个平台 */
+    if (clicks <= 3) {
+      fakeBtn.textContent = t("steps")[clicks - 1].text;
+      toast(t("steps")[clicks - 1].tip);
+      return;
+    }
+
+    /* 4-5：滚到线路列表 */
+    if (clicks <= 5) {
+      fakeBtn.textContent = t("scrollText");
+      toast(t("scrollTip"));
+      setTimeout(function () {
+        document.getElementById("real").scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 420);
+      return;
+    }
+
+    /* 6-8：随机放教程视频（超过 8 次不再自动进） */
+    if (clicks <= 8) {
+      fakeBtn.textContent = t("videoBtn");
+      playRandomGuide();
+      return;
+    }
+
+    /* 9 / 10：嘴上劝；11：什么都不发生；12：跳阿米娅 */
+    if (clicks === 9) { fakeBtn.textContent = t("soft1"); return; }
+    if (clicks === 10) { fakeBtn.textContent = t("soft2"); return; }
+    if (clicks === 11) { return; }
+    if (clicks === 12) {
+      fakeBtn.textContent = t("amiya");
+      openVideo("media/amiya.mp4", false);
+      return;
+    }
+
+    /* 13 次以上：中文三个平均；英文 Rick 60%，剩下一半分给动画和阿米娅 */
+    fakeBtn.textContent = t("randomBtn");
+    var pick;
+    if (LANG === "zh") {
+      var pool = ["media/decompress-guide-4k.mp4", "media/decompress-guide-anime.mp4", "media/amiya.mp4"];
+      pick = pool[Math.floor(Math.random() * pool.length)];
+    } else if (Math.random() < 0.6) {
+      pick = "media/decompress-guide-4k.mp4";
+    } else {
+      pick = Math.random() < 0.5 ? "media/decompress-guide-anime.mp4" : "media/amiya.mp4";
+    }
+    openVideo(pick, false);
+  });
+
+  /* ---------- 语言选择门 ---------- */
+  var gate = document.getElementById("langGate");
+
+  function chooseLang(lang) {
+    applyLang(lang);
+    gate.classList.remove("show");
+  }
+
+  document.getElementById("pickZh").addEventListener("click", function () { chooseLang("zh"); });
+  document.getElementById("pickEn").addEventListener("click", function () { chooseLang("en"); });
+  document.getElementById("langSwitch").addEventListener("click", function () { chooseLang(LANG === "zh" ? "en" : "zh"); });
+
+  /* ---------- 启动 ---------- */
+  var saved = detectLang();
+  if (saved) {
+    applyLang(saved);
+  } else {
+    applyLang("zh");
+    gate.classList.add("show");
+    document.getElementById("pickZh").focus();
+  }
+})();
+</script>
+</body>
+</html>
